@@ -76,13 +76,36 @@ sample estimates:
 hist(rowSums(is.na(dota_frame)))
 ```
 
-![3](http://127.0.0.1:11651/chunk_output/s/8D8B1A12/cdep64n8yrrmz/000008.png)
+![3](https://sun9-4.userapi.com/impg/8RwmU5-YJ2N6eVrnorO3WgB4ygo9mUtrjzTBcw/7E0iOiZoEUU.jpg?size=700x432&quality=96&sign=f629bf4262f45eb3375bcf25c42c2a1c&type=album)
 
 ### Интересно. Если знать структуру данных, то можно понять, почему прощенные значения имеют именно такое распределение. У нас есть около 120 столбцов с героями и если нет информациии хоть по одному из них, то скорее всего у нас нет информации ни по какому из 120 героев, которых раннее выбирала команда. Также могут быть прощенные значения в характеристике игры. Тут логика похожая. Посмотри на то, в каких столбцах больше всего NA:
 
 ```{r}
 values <- sort(colSums(is.na(dota_frame)))
 tail(values, 40)
+```
+
+```{r}
+ duration_avg_lose_r      duration_avg_lose_d       duration_avg_win_r       duration_avg_win_d 
+                    3392                     3475                     3782                     3806 
+   actions_per_min_avg_d      ancient_kills_avg_d      buyback_count_avg_d      courier_kills_avg_d 
+                   18609                    18609                    18609                    18609 
+        hero_kills_avg_d         lane_kills_avg_d necronomicon_kills_avg_d      neutral_kills_avg_d 
+                   18609                    18609                    18609                    18609 
+    observer_kills_avg_d      observer_uses_avg_d       roshan_kills_avg_d       sentry_kills_avg_d 
+                   18609                    18609                    18609                    18609 
+       sentry_uses_avg_d        tower_kills_avg_d    actions_per_min_avg_r      ancient_kills_avg_r 
+                   18609                    18609                    18630                    18630 
+     buyback_count_avg_r      courier_kills_avg_r         hero_kills_avg_r         lane_kills_avg_r 
+                   18630                    18630                    18630                    18630 
+necronomicon_kills_avg_r      neutral_kills_avg_r     observer_kills_avg_r      observer_uses_avg_r 
+                   18630                    18630                    18630                    18630 
+      roshan_kills_avg_r       sentry_kills_avg_r        sentry_uses_avg_r        tower_kills_avg_r 
+                   18630                    18630                    18630                    18630 
+   lane_efficiency_avg_d    lane_efficiency_avg_r  purchase_tpscroll_avg_d  purchase_tpscroll_avg_r 
+                   28256                    28459                    38556                    38687 
+     kills_per_min_avg_d      kills_per_min_avg_r          isRadiant_avg_r          isRadiant_avg_d 
+                   44219                    44228                    47150                    47150 
 ```
 
 ### Многие игроки имеют закрытые профили и именно поэтому может быть недоступна какая-то информация по их бывшим играм,а просматривать больше 40 тысяч матчей автор не стал и просто оставил эти значения пропущенными.
@@ -147,6 +170,8 @@ ggplot(summa, aes(x=summa)) +
 
 ```
 
+![](https://sun9-36.userapi.com/impg/OlrYIxPpM2nqKffJtRNy3R_C_VX-k_yomrkLeQ/FiluHa889uM.jpg?size=700x432&quality=96&sign=71bf0e3571642b894a658220af1cdea2&type=album)
+
 ### Следующим шагом будет проверка на независимость героев в пуле какой-то команды. Я взял дву пары героев для этого теста. 
 
 ### Я взял двух очень специфических героев: Тинкер и Инвокер. Эти персонажи очень сложные и порою требуется нажать около 30 кнопок за 10 секунд, что требует большого количества тренировок.
@@ -160,6 +185,26 @@ fisher.test(invok_tinker)
 invok_tinker
 ```
 
+Output:
+
+```
+Fisher's Exact Test for Count Data
+
+data:  invok_tinker
+p-value = 0.1565
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 0.9408499 1.4517288
+sample estimates:
+odds ratio 
+  1.166252 
+
+   
+       0    1
+  0  533  137
+  1 1788  536
+```
+
 ### Недостаточно оснований говорить, что зависимость есть.
 
 ### Теперь посмотрим на другую пару героев: Пудж и течис(минёр). Первый является самым популярным героем в доте, а второй отличается своим стилем игры. Честно говоря, это два моих самых нелюбимых героя. Посмотрим, есть ли зависимость в их случае:
@@ -168,6 +213,18 @@ invok_tinker
 buchka_techka <-table(dota_test_go$hero_14, dota_test_go$hero_105)
 chisq.test(buchka_techka)
 buchka_techka
+```
+
+```
+Pearson's Chi-squared test with Yates' continuity correction
+
+data:  buchka_techka
+X-squared = 12.306, df = 1, p-value = 0.0004515
+
+   
+       0    1
+  0 2134  209
+  1  562   89
 ```
 
 ### Зависимость есть. Отлично! 
@@ -185,6 +242,8 @@ ggplot(time_play_dotka, aes(x=Date)) + geom_histogram(binwidth=30, colour="white
        theme_bw() + geom_vline(xintercept = as.Date(c("2019-08-20", "2020-01-10", "2021-03-30")), linetype = "solid", color = 'red', size=1.5) 
 
 ```
+
+![](https://sun9-1.userapi.com/impg/uuSOdoA_ZXW1B0vaa2YoQQEM7NWa74DQRs9EWw/AESJkaq11QI.jpg?size=700x432&quality=96&sign=7217d6a07bbf86cbf23bc6951a3e3016&type=album)
 
 ### Красными линиями обозначены крупные турниры. Информайцию о них я взял отсюда: https://liquipedia.net/dota2/Tier_1_Tournaments
 
@@ -204,6 +263,16 @@ smth <- data.frame(range = ranges, frequency = freq$counts)
 ramzes <- smth[c(8,13,28),]
 no_ramzes <- smth %>% anti_join(ramzes)
 wilcox.test(ramzes$frequency, no_ramzes$frequency)
+```
+
+```
+Joining, by = c("range", "frequency")
+
+	Wilcoxon rank sum exact test
+
+data:  ramzes$frequency and no_ramzes$frequency
+W = 8, p-value = 0.0202
+alternative hypothesis: true location shift is not equal to 0
 ```
 
 ### Разница действительно есть. Замечательно.
@@ -240,12 +309,22 @@ mccr(X_test$hero_14, pred)
 
 ```
 
+```
+[1] 0.956273 # mean
+[1] 0.9156816 # F1_Score
+[1] 0.9251592 # Precision
+[1] 0.9063963 # Recall
+[1] 0.8862533 # mccr
+```
+
+
 ### Очень интересно. Вообще бучка для профессиональных игроков очень специфический герой и берут его далеко не все. Взглянем на самых выжных для модели героев, благодаря которым удаётся понять, играет ли команда с мясником:
 
 ```{r}
 XGB$show_importance(type = 'plot', topn = 5)
 ```
 
+![](https://sun9-63.userapi.com/impg/rauFeQK6CnVkvnIHftTrmbsYkeq4R1t6sI14bg/We0icYs9YLs.jpg?size=700x432&quality=96&sign=f7e46a5295d0ea3cba61646af5ac620d&type=album)
 ### Класс. На докладе могу попробовать объяснить почемуэ ти герои вносят вклад, но это связано с игрой и игроками в частности.
 
 ### Выводы:
